@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ko-fi Booster - PRO</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f172a;color:#fff}
+  header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:#020617;position:sticky;top:0;z-index:10;border-bottom:1px solid #1e293b;gap:12px;flex-wrap:wrap}
+  .logo{display:flex;gap:10px;align-items:center;font-weight:800;font-size:20px}
+  .logo span{background:#00B9FE;color:#fff;width:36px;height:36px;display:grid;place-items:center;border-radius:50%}
+  .lang{display:flex;gap:6px}
+  .lang button{border:0;padding:8px 14px;border-radius:999px;cursor:pointer;font-weight:700;background:#1e293b;color:#fff}
+  .lang button.active{background:#00B9FE;color:#fff}
+  .wrap{max-width:980px;margin:0 auto;padding:24px 16px 60px}
+  .hero h1{font-size:42px;margin:8px 0}.hero h1 i{color:#00B9FE;font-style:normal}
+  .hero p{color:#94a3b8;line-height:1.5}
+  .card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:20px;margin:16px 0}
+  label{display:block;font-size:13px;color:#cbd5e1;margin:14px 0 6px;font-weight:600}
+  input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:15px;outline:none}
+  input:focus,select:focus{border-color:#00B9FE}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}.hero h1{font-size:32px}.actions,.preset-bar,.bulk-bar{flex-direction:column}}
+  .actions,.preset-bar,.bulk-bar{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .btn{background:#00B9FE;color:#fff;border:0;padding:14px 18px;border-radius:999px;font-weight:800;font-size:16px;cursor:pointer;flex:1;min-width:180px}
+  .btn:hover{background:#0284c7}
+  .btn-sec{background:#334155;color:#cbd5e1;border:0;padding:12px 16px;border-radius:999px;font-weight:700;font-size:14px;cursor:pointer}
+  .btn-sec:hover{background:#475569;color:#fff}
+  .btn-ghost{background:#0f172a;color:#e2e8f0;border:1px solid #475569;padding:10px 14px;border-radius:999px;font-weight:700;font-size:13px;cursor:pointer}
+  .btn-ghost:hover{border-color:#00B9FE;color:#fff}
+  .out{white-space:pre-wrap;background:#0f172a;border:1px solid #334155;border-radius:12px;padding:14px;margin-top:12px;line-height:1.6;font-size:15px}
+  .card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .card-head h3{margin:0}
+  .meta{font-size:12px;color:#94a3b8}
+  .copy{margin-top:12px;background:#fff;color:#111;border:0;padding:8px 16px;border-radius:999px;font-weight:700;cursor:pointer}
+  .copy.copied{background:#22c55e;color:#fff}
+  .badge{display:inline-block;background:#00B9FE;color:#fff;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800}
+  small{color:#94a3b8}
+  .status{margin-top:10px;font-size:13px;color:#22c55e;font-weight:600;min-height:18px}
+  .warn{color:#fbbf24;font-weight:700}
+  .saved-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .saved-chip{display:inline-flex;align-items:center;gap:8px;background:#0f172a;border:1px solid #475569;border-radius:999px;padding:6px 12px;font-size:13px}
+  .saved-chip button{border:0;background:transparent;color:#fff;cursor:pointer;font-weight:700;padding:0}
+  .saved-chip .del{color:#f87171}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><span>K</span> Ko-fi Booster <span style="font-size:11px;background:#22c55e;padding:2px 8px;border-radius:999px;width:auto;height:auto">PRO</span></div>
+  <div class="lang">
+    <button id="btnIT" class="active" onclick="setLang('it')">ITA</button>
+    <button id="btnEN" onclick="setLang('en')">ENG</button>
+  </div>
+</header>
+<div class="wrap">
+  <div class="hero">
+    <span class="badge" id="badge">PER CREATOR KO-FI</span>
+    <h1>Ko-fi <i>Booster</i></h1>
+    <p id="sub">Inserisci i dati del tuo prodotto Ko-fi: genero caption persuasive, hook video, script e hashtag mirati senza ripetizioni.</p>
+  </div>
+  <div class="card">
+    <label id="l1" for="link">Link prodotto Ko-fi</label>
+    <input id="link" placeholder="https://ko-fi.com/s/..." oninput="salvaDati()">
+    <div class="grid">
+      <div><label id="l2" for="nome">Nome prodotto</label><input id="nome" placeholder="Es. Planner Mensile Stampabile" oninput="salvaDati()"></div>
+      <div><label id="l3" for="prezzo">Prezzo</label><input id="prezzo" placeholder="Inserisci il prezzo (facoltativo)" oninput="salvaDati()"></div>
+    </div>
+    <div class="grid">
+      <div><label id="l4" for="tipo">Formato prodotto</label>
+        <select id="tipo"></select></div>
+      <div><label id="l5" for="pdf">Categoria specifica</label>
+        <select id="pdf" onchange="salvaDati()"></select></div>
+    </div>
+    <div class="grid">
+      <div><label id="l6" for="target">A chi è rivolto? (Target)</label><input id="target" placeholder="Es. studenti, mamme, piccoli business..." oninput="salvaDati()"></div>
+      <div><label id="l7" for="tono">Tono di voce</label>
+        <select id="tono" onchange="salvaDati()"></select></div>
+    </div>
+    <div class="grid">
+      <div><label id="l8" for="beneficio">Beneficio / caratteristica reale (facoltativo)</label><input id="beneficio" placeholder="Es. 12 pagine da stampare, 3 misure incluse..." oninput="salvaDati()"></div>
+      <div><label id="l9" for="scadenza">Scadenza o offerta reale (facoltativo)</label><input id="scadenza" placeholder="Es. Offerta fino al 10 dicembre -20% (lascia vuoto se non c'è)" oninput="salvaDati()"></div>
+    </div>
+    <p><small id="l10">Se lasci vuota la scadenza, il generatore NON creerà urgenza falsa. Se la compili, verrà usata solo quella reale.</small></p>
+    <div class="actions">
+      <button class="btn" onclick="genera()" id="genBtn">✨ Genera i miei post</button>
+      <button class="btn-sec" onclick="salvaProdottoInLibreria()" id="saveProdBtn">💾 Salva scheda</button>
+      <button class="btn-sec" onclick="resetCampi()" id="resetBtn">🗑 Svuota</button>
+    </div>
+    <div id="savedContainer"></div>
+    <div id="statusMsg" class="status" role="status" aria-live="polite"></div>
+    <p><small id="note">I dati inseriti vengono salvati automaticamente nel tuo browser. File autonomo e offline. Nessuna API key, nessun servizio a pagamento.</small></p>
+  </div>
+  <div id="risultato"></div>
+</div>
+<script>
+let lang = 'it';
+let lastBundleText = '';
+let lastProductTitle = '';
+
+const UI = {
+  it: {
+    badge:"PER CREATOR KO-FI",
+    sub:"Inserisci i dati del tuo prodotto Ko-fi: genero caption persuasive, hook video, script e hashtag mirati senza ripetizioni.",
+    l1:"Link prodotto Ko-fi", l2:"Nome prodotto", l3:"Prezzo", l4:"Formato prodotto",
+    l5:"Categoria specifica", l6:"A chi è rivolto? (Target)", l7:"Tono di voce",
+    l8:"Beneficio / caratteristica reale (facoltativo)",
+    l9:"Scadenza o offerta reale (facoltativo)",
+    l10:"Se lasci vuota la scadenza, il generatore NON creerà urgenza falsa. Se la compili, verrà usata solo quella reale.",
+    gen:"✨ Genera i miei post", saveProd:"💾 Salva scheda", reset:"🗑 Svuota",
+    copy:"📋 Copia", copied:"✅ Copiato!", copyAll:"📋 Copia tutto il pacchetto", downloadTxt:"⬇ Scarica .TXT",
+    cap:"1. Caption pronte (Instagram / TikTok / Facebook)",
+    hook:"2. Hook per Reel, TikTok e Shorts",
+    video:"3. Script Video 15 Secondi - Strutturato",
+    bio:"4. Bio breve e professionale",
+    hash:"5. Hashtag mirati",
+    chars:"caratteri",
+    note:"I dati inseriti vengono salvati automaticamente nel tuo browser. File autonomo e offline. Nessuna API key, nessun servizio a pagamento.",
+    placeholderLink:"https://ko-fi.com/s/...",
+    placeholderNome:"Es. Planner Mensile Stampabile",
+    placeholderPrezzo:"Inserisci il prezzo (facoltativo)",
+    placeholderTarget:"Es. studenti, mamme, piccoli business...",
+    placeholderBeneficio:"Es. 12 pagine da stampare, 3 misure incluse...",
+    placeholderScadenza:"Es. Offerta fino al 10 dicembre -20% (lascia vuoto se non c'è)",
+    tipi:[
+      ["Digitale","PDF Digitale (Download immediato)"],
+      ["Template","Template modificabile (Canva / Notion)"],
+      ["Pacchetto","Pacchetto / Bundle di file"],
+      ["Guida","Ebook / Guida pratica"],
+      ["Preset","Preset / Risorse grafiche"],
+      ["Fisico","Prodotto fisico"]
+    ],
+    cats:[
+      ["Planner","Planner / Organizer"],
+      ["Clipart","Clipart / Grafiche"],
+      ["Guida","Guida / Manuale"],
+      ["Template","Template"],
+      ["Ebook","Ebook"],
+      ["Preset","Preset"],
+      ["Risorsa","Risorsa creativa"],
+      ["Accessori","Accessori"],
+      ["Decorazioni","Decorazioni"],
+      ["Abbigliamento","Abbigliamento"],
+      ["Artigianato","Oggetti artigianali"],
+      ["ProdottoFisico","Altro prodotto fisico"]
+    ],
+    toni:[
+      ["diretto","Diretto & Pratico"],
+      ["divertente","Divertente & Informale"],
+      ["elegante","Elegante & Curato"],
+      ["urgente","Urgente & Persuasivo"]
+    ],
+    noLink:"Link nel mio Ko-fi",
+    defaultNome:"Il mio nuovo prodotto",
+    defaultTarget:"creator come te",
+    resetDone:"Campi e risultati svuotati.",
+    savedDone:"Scheda prodotto salvata nel browser.",
+    needName:"Inserisci almeno il nome del prodotto per salvare la scheda.",
+    savedTitle:"Schede salvate:"
+  },
+  en: {
+    badge:"FOR KO-FI CREATORS",
+    sub:"Enter your Ko-fi product details: I generate persuasive captions, video hooks, scripts and targeted hashtags, with no repetitions.",
+    l1:"Ko-fi Product Link", l2:"Product Name", l3:"Price", l4:"Product Format",
+    l5:"Specific Category", l6:"Target Audience", l7:"Tone of Voice",
+    l8:"Real benefit / feature (optional)",
+    l9:"Real deadline or offer (optional)",
+    l10:"If deadline is empty, the generator will NOT create false urgency. If you fill it, only that real one is used.",
+    gen:"✨ Generate my posts", saveProd:"💾 Save preset", reset:"🗑 Clear",
+    copy:"📋 Copy", copied:"✅ Copied!", copyAll:"📋 Copy full bundle", downloadTxt:"⬇ Download .TXT",
+    cap:"1. Ready Captions (Instagram / TikTok / Facebook)",
+    hook:"2. Hooks for Reels, TikTok & Shorts",
+    video:"3. 15-Second Video Script - Structured",
+    bio:"4. Short Professional Bio",
+    hash:"5. Targeted Hashtags",
+    chars:"characters",
+    note:"Your inputs are automatically saved in your browser. Standalone offline file. No API key, no paid service.",
+    placeholderLink:"https://ko-fi.com/s/...",
+    placeholderNome:"E.g. Monthly Printable Planner",
+    placeholderPrezzo:"Enter price (optional)",
+    placeholderTarget:"E.g. students, moms, small businesses...",
+    placeholderBeneficio:"E.g. 12 printable pages, 3 sizes included...",
+    placeholderScadenza:"E.g. Offer until Dec 10 -20% (leave empty if none)",
+    tipi:[
+      ["Digitale","Digital PDF (Instant download)"],
+      ["Template","Editable Template (Canva / Notion)"],
+      ["Pacchetto","Bundle / File Pack"],
+      ["Guida","Ebook / Practical Guide"],
+      ["Preset","Preset / Graphic Resources"],
+      ["Fisico","Physical Product"]
+    ],
+    cats:[
+      ["Planner","Planner / Organizer"],
+      ["Clipart","Clipart / Graphics"],
+      ["Guida","Guide / Manual"],
+      ["Template","Template"],
+      ["Ebook","Ebook"],
+      ["Preset","Preset"],
+      ["Risorsa","Creative Resource"],
+      ["Accessori","Accessories"],
+      ["Decorazioni","Decorations"],
+      ["Abbigliamento","Clothing"],
+      ["Artigianato","Handmade items"],
+      ["ProdottoFisico","Other physical product"]
+    ],
+    toni:[
+      ["diretto","Direct & Practical"],
+      ["divertente","Fun & Casual"],
+      ["elegante","Elegant & Refined"],
+      ["urgente","Urgent & Persuasive"]
+    ],
+    noLink:"Link in my Ko-fi",
+    defaultNome:"My new product",
+    defaultTarget:"creators like you",
+    resetDone:"Fields and results cleared.",
+    savedDone:"Product preset saved in browser.",
+    needName:"Enter at least a product name to save the preset.",
+    savedTitle:"Saved presets:"
+  }
+};
+
+const COMPATIBLE_CATS = {
+  Fisico: ['Accessori', 'Decorazioni', 'Abbigliamento', 'Artigianato', 'ProdottoFisico'],
+  Digitale: ['Planner', 'Clipart', 'Guida', 'Template', 'Ebook', 'Preset', 'Risorsa'],
+  Template: ['Template', 'Planner', 'Risorsa'],
+  Guida: ['Guida', 'Ebook', 'Risorsa'],
+  Preset: ['Preset', 'Clipart', 'Risorsa'],
+  Pacchetto: ['Template', 'Planner', 'Clipart', 'Ebook', 'Preset', 'Risorsa']
+};
+
+function setStatus(msg){
+  const el = document.getElementById('statusMsg');
+  if(el) el.textContent = msg || '';
+}
+
+function applyPlaceholders(){
+  const t = UI[lang];
+  document.getElementById('link').placeholder = t.placeholderLink;
+  document.getElementById('nome').placeholder = t.placeholderNome;
+  document.getElementById('prezzo').placeholder = t.placeholderPrezzo;
+  document.getElementById('target').placeholder = t.placeholderTarget;
+  document.getElementById('beneficio').placeholder = t.placeholderBeneficio;
+  document.getElementById('scadenza').placeholder = t.placeholderScadenza;
+}
+
+function buildSelects(keepValues){
+  const t = UI[lang];
+  const curTipo = keepValues ? document.getElementById('tipo').value : '';
+  const curPdf = keepValues ? document.getElementById('pdf').value : '';
+  const curTono = keepValues ? document.getElementById('tono').value : '';
+
+  const fill = (id, arr, selectedVal) => {
+    const el = document.getElementById(id);
+    el.innerHTML = '';
+    arr.forEach(([v, l]) => {
+      const o = document.createElement('option');
+      o.value = v;
+      o.textContent = l;
+      el.appendChild(o);
+    });
+    if(selectedVal && Array.from(el.options).some(o => o.value === selectedVal)){
+      el.value = selectedVal;
+    } else if(el.options.length > 0){
+      el.selectedIndex = 0;
+    }
+  };
+
+  fill('tipo', t.tipi, curTipo);
+  fill('pdf', t.cats, curPdf);
+  fill('tono', t.toni, curTono);
+
+  document.getElementById('tipo').onchange = () => {
+    aggiornaCategorie();
+    salvaDati();
+  };
+
+  aggiornaCategorie(curPdf);
+  applyPlaceholders();
+}
+
+function aggiornaCategorie(preferredCat){
+  const tipo = document.getElementById('tipo').value || 'Digitale';
+  const sel = document.getElementById('pdf');
+  const t = UI[lang];
+  const allowedKeys = COMPATIBLE_CATS[tipo] || COMPATIBLE_CATS.Digitale;
+  const currentVal = preferredCat || sel.value;
+
+  sel.innerHTML = '';
+  allowedKeys.forEach(key => {
+    const found = t.cats.find(x => x[0] === key);
+    if(found){
+      const o = document.createElement('option');
+      o.value = found[0];
+      o.textContent = found[1];
+      sel.appendChild(o);
+    }
+  });
+
+  if(currentVal && allowedKeys.includes(currentVal)){
+    sel.value = currentVal;
+  } else if(sel.options.length > 0){
+    sel.selectedIndex = 0;
+  }
+}
+
+function setLang(l){
+  lang = l;
+  document.getElementById('btnIT').className = l === 'it' ? 'active' : '';
+  document.getElementById('btnEN').className = l === 'en' ? 'active' : '';
+  const t = UI[l];
+  ['badge','sub','l1','l2','l3','l4','l5','l6','l7','l8','l9','l10','note'].forEach(id => {
+    document.getElementById(id).innerText = t[id];
+  });
+  document.getElementById('genBtn').innerText = t.gen;
+  document.getElementById('saveProdBtn').innerText = t.saveProd;
+  document.getElementById('resetBtn').innerText = t.reset;
+  buildSelects(true);
+  renderSavedPresets();
+  salvaDati();
+  if(document.getElementById('risultato').innerHTML !== '') genera(false);
+}
+
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function shortenHookForScreen(text, maxLen){
+  const clean = String(text || '').trim();
+  if(clean.length <= maxLen) return clean;
+  const slice = clean.slice(0, maxLen);
+  const lastSpace = slice.lastIndexOf(' ');
+  return (lastSpace > 12 ? slice.slice(0, lastSpace) : slice) + '...';
+}
+
+function salvaDati(){
+  try{
+    const dati = {
+      link: document.getElementById('link').value,
+      nome: document.getElementById('nome').value,
+      prezzo: document.getElementById('prezzo').value,
+      tipo: document.getElementById('tipo').value,
+      pdf: document.getElementById('pdf').value,
+      target: document.getElementById('target').value,
+      tono: document.getElementById('tono').value,
+      beneficio: document.getElementById('beneficio').value,
+      scadenza: document.getElementById('scadenza').value,
+      lang: lang
+    };
+    localStorage.setItem('kofi_booster_data', JSON.stringify(dati));
+  }catch(e){}
+}
+
+function caricaDati(){
+  try{
+    const s = localStorage.getItem('kofi_booster_data');
+    if(!s){
+      renderSavedPresets();
+      return;
+    }
+    const d = JSON.parse(s);
+    if(d.lang && (d.lang === 'it' || d.lang === 'en')){
+      lang = d.lang;
+      document.getElementById('btnIT').className = lang === 'it' ? 'active' : '';
+      document.getElementById('btnEN').className = lang === 'en' ? 'active' : '';
+      const t = UI[lang];
+      ['badge','sub','l1','l2','l3','l4','l5','l6','l7','l8','l9','l10','note'].forEach(id => {
+        document.getElementById(id).innerText = t[id];
+      });
+      document.getElementById('genBtn').innerText = t.gen;
+      document.getElementById('saveProdBtn').innerText = t.saveProd;
+      document.getElementById('resetBtn').innerText = t.reset;
+    }
+    buildSelects(false);
+    if(d.tipo && Array.from(document.getElementById('tipo').options).some(o => o.value === d.tipo)){
+      document.getElementById('tipo').value = d.tipo;
+    }
+    aggiornaCategorie(d.pdf);
+    ['link','nome','prezzo','target','beneficio','scadenza'].forEach(k => {
+      if(d[k]) document.getElementById(k).value = d[k];
+    });
+    if(d.tono && Array.from(document.getElementById('tono').options).some(o => o.value === d.tono)){
+      document.getElementById('tono').value = d.tono;
+    }
+    renderSavedPresets();
+    salvaDati();
+  }catch(e){}
+}
+
+function getPresets(){
+  try{
+    const raw = localStorage.getItem('kofi_booster_presets');
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  }catch(e){
+    return [];
+  }
+}
+
+function savePresets(arr){
+  try{
+    localStorage.setItem('kofi_booster_presets', JSON.stringify(arr.slice(0, 12)));
+  }catch(e){}
+}
+
+function salvaProdottoInLibreria(){
+  const t = UI[lang];
+  const nome = document.getElementById('nome').value.trim();
+  if(!nome){
+    setStatus(t.needName);
+    return;
+  }
+  const item = {
+    id: Date.now().toString(),
+    link: document.getElementById('link').value.trim(),
+    nome: nome,
+    prezzo: document.getElementById('prezzo').value.trim(),
+    tipo: document.getElementById('tipo').value,
+    pdf: document.getElementById('pdf').value,
+    target: document.getElementById('target').value.trim(),
+    tono: document.getElementById('tono').value,
+    beneficio: document.getElementById('beneficio').value.trim(),
+    scadenza: document.getElementById('scadenza').value.trim()
+  };
+  const current = getPresets().filter(p => p.nome.toLowerCase() !== nome.toLowerCase());
+  current.unshift(item);
+  savePresets(current);
+  renderSavedPresets();
+  setStatus(t.savedDone);
+}
+
+function caricaPreset(id){
+  const item = getPresets().find(p => p.id === id);
+  if(!item) return;
+  document.getElementById('link').value = item.link || '';
+  document.getElementById('nome').value = item.nome || '';
+  document.getElementById('prezzo').value = item.prezzo || '';
+  if(item.tipo && Array.from(document.getElementById('tipo').options).some(o => o.value === item.tipo)){
+    document.getElementById('tipo').value = item.tipo;
+  }
+  aggiornaCategorie(item.pdf);
+  document.getElementById('target').value = item.target || '';
+  if(item.tono && Array.from(document.getElementById('tono').options).some(o => o.value === item.tono)){
+    document.getElementById('tono').value = item.tono;
+  }
+  document.getElementById('beneficio').value = item.beneficio || '';
+  document.getElementById('scadenza').value = item.scadenza || '';
+  salvaDati();
+  genera();
+}
+
+function eliminaPreset(id){
+  const updated = getPresets().filter(p => p.id !== id);
+  savePresets(updated);
+  renderSavedPresets();
+}
+
+function renderSavedPresets(){
+  const container = document.getElementById('savedContainer');
+  const list = getPresets();
+  if(!list.length){
+    container.innerHTML = '';
+    return;
+  }
+  const t = UI[lang];
+  const chips = list.map(p =>
+    `<span class="saved-chip"><button type="button" onclick="caricaPreset('${esc(p.id)}')">${esc(p.nome)}</button><button type="button" class="del" title="Elimina" onclick="eliminaPreset('${esc(p.id)}')">×</button></span>`
+  ).join('');
+  container.innerHTML = `<div class="preset-bar" style="align-items:center"><small>${esc(t.savedTitle)}</small><div class="saved-list" style="margin-top:0">${chips}</div></div>`;
+}
+
+function resetCampi(){
+  ['link','nome','prezzo','target','beneficio','scadenza'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  buildSelects(false);
+  document.getElementById('risultato').innerHTML = '';
+  lastBundleText = '';
+  lastProductTitle = '';
+  salvaDati();
+  setStatus(UI[lang].resetDone);
+}
+
+function copiaStringa(text, btn){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(() => feedback(btn)).catch(() => fallbackCopy(text, btn));
+  } else {
+    fallbackCopy(text, btn);
+  }
+}
+
+function copiaTesto(btn){
+  const text = btn.parentElement.querySelector('.out').innerText;
+  copiaStringa(text, btn);
+}
+
+function copiaTutto(btn){
+  if(!lastBundleText) return;
+  copiaStringa(lastBundleText, btn);
+}
+
+function scaricaTxt(){
+  if(!lastBundleText) return;
+  const slug = (lastProductTitle || 'kofi-booster').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'kofi-booster';
+  const blob = new Blob([lastBundleText], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${slug}-promo.txt`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function fallbackCopy(text, btn){
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try{ document.execCommand('copy'); feedback(btn); }catch(e){}
+  ta.remove();
+}
+
+function feedback(btn){
+  const orig = btn.dataset.origLabel || UI[lang].copy;
+  btn.innerText = UI[lang].copied;
+  btn.classList.add('copied');
+  setTimeout(() => {
+    btn.innerText = orig;
+    btn.classList.remove('copied');
+  }, 1800);
+}
+
+function cleanTag(s){
+  return String(s || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g,'')
+    .replace(/[^a-z0-9]/g,'')
+    .replace(/^(\d+)/,'');
+}
+
+function makeHashtags(nome, catLabel, target, tipo){
+  const isIT = lang === 'it';
+  const isFisico = tipo === 'Fisico';
+
+  const genericWords = new Set([
+    'altro','other','prodotto','product','prodotti','products','risorsa','resource','risorse','resources',
+    'creativa','creative','per','for','di','e','a','il','la','lo','le','gli','un','una','uno',
+    'the','da','con','mio','mia','miei','mie','my','nuovo','nuova','nuovi','nuove','new',
+    'come','like','te','you','che','and','su','on','in','to','of','is','are','it','del','della','degli','delle',
+    'facile','facili','pratico','pratica','pratici','pratiche','utile','utili','veloce','veloci','perfetto','perfetta',
+    'migliore','migliori','best','easy','quick','smart','pro','free','gratis','clic','click','link','bio','subito','ora'
+  ]);
+
+  const extractKeywords = (rawText, maxTokens) => {
+    const tokens = String(rawText || '')
+      .split(/[^A-Za-z0-9À-ÿ]+/)
+      .map(w => w.trim())
+      .filter(w => w.length >= 3 && !genericWords.has(w.toLowerCase()));
+
+    const cleaned = [];
+    const localSeen = new Set();
+    for (const w of tokens) {
+      const c = cleanTag(w);
+      if (c && c.length >= 3 && c.length <= 24 && !genericWords.has(c) && !localSeen.has(c)) {
+        localSeen.add(c);
+        cleaned.push(c);
+        if (cleaned.length >= (maxTokens || 2)) break;
+      }
+    }
+    return cleaned;
+  };
+
+  const tags = [];
+  const seen = new Set();
+
+  const addTag = (raw) => {
+    const c = cleanTag(raw);
+    if (!c || c.length < 3 || c.length > 24) return false;
+    if (genericWords.has(c)) return false;
+    if (seen.has(c)) return false;
+    seen.add(c);
+    tags.push('#' + c);
+    return true;
+  };
+
+  const nameTokens = String(nome || '')
+    .split(/[^A-Za-z0-9À-ÿ]+/)
+    .map(w => w.trim())
+    .filter(w => w.length >= 3);
+  const nameCandidates = nameTokens
+    .map(w => ({ c: cleanTag(w), len: cleanTag(w).length }))
+    .filter(x => x.c.length >= 3 && x.c.length <= 24 && !genericWords.has(x.c))
+    .sort((a, b) => b.len - a.len);
+
+  if (nameCandidates.length > 0) {
+    addTag(nameCandidates[0].c);
+  }
+
+  const catParts = String(catLabel || '').split('/').map(p => p.trim()).filter(Boolean);
+  if (catParts.length > 0) {
+    const primaryCatWords = extractKeywords(catParts[0], 1);
+    if (primaryCatWords.length > 0) {
+      addTag(primaryCatWords[0]);
+    } else {
+      addTag(catParts[0]);
+    }
+  }
+
+  const targetTokens = String(target || '')
+    .split(/[^A-Za-z0-9À-ÿ]+/)
+    .map(w => w.trim())
+    .filter(w => w.length >= 3);
+  const targetCandidates = targetTokens
+    .map(w => ({ c: cleanTag(w), len: cleanTag(w).length }))
+    .filter(x => x.c.length >= 3 && x.c.length <= 24 && !genericWords.has(x.c))
+    .sort((a, b) => b.len - a.len);
+
+  if (targetCandidates.length > 0) {
+    addTag(targetCandidates[0].c);
+  }
+
+  if (isFisico) {
+    addTag(isIT ? 'artigianato' : 'handmade');
+    addTag(isIT ? 'fattoamano' : 'smallbatch');
+  } else {
+    addTag(isIT ? 'prodottidigitali' : 'digitalproducts');
+    if (tipo === 'Template') addTag(isIT ? 'modelli' : 'templates');
+    else if (tipo === 'Guida') addTag(isIT ? 'guide' : 'guides');
+    else if (tipo === 'Preset') addTag(isIT ? 'grafica' : 'graphics');
+    else if (tipo === 'Pacchetto') addTag(isIT ? 'bundle' : 'bundle');
+  }
+
+  if (nameCandidates.length > 1) {
+    addTag(nameCandidates[1].c);
+  }
+  if (catParts.length > 1) {
+    const secondaryCatWords = extractKeywords(catParts[1], 1);
+    if (secondaryCatWords.length > 0) {
+      addTag(secondaryCatWords[0]);
+    }
+  }
+
+  addTag('kofi');
+
+  return tags.slice(0, 6).join(' ');
+}
+
+function isValidUrl(s){
+  try{
+    const u = new URL(s);
+    return (u.protocol === 'http:' || u.protocol === 'https:') && u.hostname.includes('.') && !/\s/.test(s);
+  }catch(e){
+    return false;
+  }
+}
+
+function genera(shouldScroll){
+  if(typeof shouldScroll !== 'boolean') shouldScroll = true;
+  salvaDati();
+  setStatus('');
+  const isIT = lang === 'it';
+  const t = UI[lang];
+  const nome = document.getElementById('nome').value.trim() || t.defaultNome;
+  const prezzoRaw = document.getElementById('prezzo').value.trim();
+  const prezzoLine = prezzoRaw
+    ? (isIT ? `${prezzoRaw} su Ko-fi.` : `${prezzoRaw} on Ko-fi.`)
+    : (isIT ? 'Vedi dettagli e prezzo su Ko-fi.' : 'See details and price on Ko-fi.');
+  const prezzoShort = prezzoRaw ? ` - ${prezzoRaw}` : '';
+  const tipo = document.getElementById('tipo').value || 'Digitale';
+  const pdf = document.getElementById('pdf').value || 'Planner';
+  const target = document.getElementById('target').value.trim() || t.defaultTarget;
+  const beneficio = document.getElementById('beneficio').value.trim();
+  const scadenza = document.getElementById('scadenza').value.trim();
+
+  let rawLink = document.getElementById('link').value.trim();
+  let linkDisplay = t.noLink;
+  let linkWarning = '';
+  if(rawLink){
+    let l = rawLink;
+    if(!/^https?:\/\//i.test(l)) l = 'https://' + l;
+    if(isValidUrl(l)){
+      linkDisplay = l;
+    } else {
+      linkDisplay = t.noLink;
+      linkWarning = isIT
+        ? '⚠️ Link inserito non valido: nei testi ho usato "Link nel mio Ko-fi" invece di un collegamento errato. Controlla e riscrivilo correttamente.'
+        : '⚠️ Invalid link: I used "Link in my Ko-fi" instead of a broken link. Please check and rewrite it correctly.';
+    }
+  }
+
+  const tipoLabel = (t.tipi.find(x => x[0] === tipo) || ['', tipo])[1];
+  const catLabel = (t.cats.find(x => x[0] === pdf) || ['', pdf])[1];
+  const isFisico = tipo === 'Fisico';
+
+  const cta = isIT
+    ? (isFisico ? 'Acquista / Ordina' : tipo === 'Guida' ? 'Scopri la guida' : tipo === 'Template' ? 'Personalizza e scopri' : 'Scopri e scarica')
+    : (isFisico ? 'Buy / Order' : tipo === 'Guida' ? 'Discover the guide' : tipo === 'Template' ? 'Customise and discover' : 'Discover and download');
+
+  const consegna = isIT
+    ? (isFisico ? 'Disponibile su Ko-fi.' : tipo === 'Guida' ? 'Lo ricevi e lo leggi quando vuoi.' : 'Lo trovi su Ko-fi e lo usi quando ti serve.')
+    : (isFisico ? 'Available on Ko-fi.' : tipo === 'Guida' ? 'You receive it and read it when you want.' : 'Find it on Ko-fi and use it when you need it.');
+
+  const beneficioTesto = beneficio
+    ? beneficio
+    : (isIT ? `${catLabel} pensati per ${target}` : `${catLabel} made for ${target}`);
+
+  const scadenzaTesto = scadenza
+    ? (isIT ? `\n\nOfferta / scadenza reale: ${scadenza}` : `\n\nReal offer / deadline: ${scadenza}`)
+    : '';
+
+  const toneMap = isIT ? {
+    diretto:{open:'Pensato per chi vuole una soluzione pratica.', close:'Niente complicazioni, solo quello che ti serve.'},
+    divertente:{open:'Utile, ma senza prendersi troppo sul serio.', close:'Semplice da usare, anche se è la prima volta.'},
+    elegante:{open:'Curato nei dettagli, pronto da usare.', close:'La qualità si vede anche nei dettagli.'},
+    urgente:{open:'Pensato per chi vuole una soluzione pratica da valutare con calma.', close:'Se ti serve, valutalo quando vuoi.'}
+  } : {
+    diretto:{open:'Made for people who want a practical solution.', close:'No complications, just what you need.'},
+    divertente:{open:'Useful, without taking itself too seriously.', close:'Easy to use, even the first time.'},
+    elegante:{open:'Curated in detail, ready to use.', close:'Quality shows even in details.'},
+    urgente:{open:'Made for people who want a practical solution to evaluate calmly.', close:'If you need it, check it when you want.'}
+  };
+
+  const tonoSel = document.getElementById('tono').value || 'diretto';
+  const tone = toneMap[tonoSel] || toneMap.diretto;
+
+  let capStory, capBenefit, capPromo;
+  if(isIT){
+    capStory = `🌙 POST 1 - STORYTELLING\n\nSe sei ${target} e ti ritrovi a cercare ${catLabel.toLowerCase()} che ti faccia davvero risparmiare tempo e fatica, questo potrebbe essere il momento giusto per guardare ${nome}.\n\nImmagina di avere già pronto quello che ti serve, senza dover ricominciare da zero ogni volta.\n\n${tipoLabel} - ${catLabel}.\nCaratteristica: ${beneficioTesto}.\n\n${tone.open}\n\nDai un'occhiata e valuta se fa per te.\n\n${prezzoLine}\n👉 ${linkDisplay}${scadenzaTesto}`;
+    capBenefit = `✅ POST 2 - BENEFICI\n\n${nome} - ${tipoLabel}\n\nA cosa serve, in concreto:\n\n• ${beneficioTesto}\n• Categoria: ${catLabel}\n• Pensato per: ${target}\n• ${consegna}\n\nPerché può esserti utile: ti aiuta a usare subito quello che ti serve, senza complicazioni.\n\n${tone.close}\n\n${prezzoLine}\n👉 ${linkDisplay}${scadenzaTesto}`;
+    capPromo = scadenza
+      ? `🔥 POST 3 - PROMO\n\n${nome} - ${catLabel}.\n\n${beneficioTesto}.\n\nOfferta reale: ${scadenza}\n\n${cta} su Ko-fi.\n👉 ${linkDisplay}`
+      : `📌 POST 3 - PROMO\n\n${nome} - ${catLabel} per ${target}.\n\n${beneficioTesto}.\n\n${cta} su Ko-fi.\n👉 ${linkDisplay}`;
+  } else {
+    capStory = `🌙 POST 1 - STORYTELLING\n\nIf you are ${target} and you keep looking for ${catLabel.toLowerCase()} that actually saves you time and effort, ${nome} might be worth a look.\n\nImagine having what you need already ready, instead of starting from scratch every time.\n\n${tipoLabel} - ${catLabel}.\nFeature: ${beneficioTesto}.\n\n${tone.open}\n\nTake a look and see if it fits you.\n\n${prezzoLine}\n👉 ${linkDisplay}${scadenzaTesto}`;
+    capBenefit = `✅ POST 2 - BENEFITS\n\n${nome} - ${tipoLabel}\n\nWhat it does for you, in practice:\n\n• ${beneficioTesto}\n• Category: ${catLabel}\n• Made for: ${target}\n• ${consegna}\n\nWhy it can help: you get exactly what you need, without complications.\n\n${tone.close}\n\n${prezzoLine}\n👉 ${linkDisplay}${scadenzaTesto}`;
+    capPromo = scadenza
+      ? `🔥 POST 3 - PROMO\n\n${nome} - ${catLabel}.\n\n${beneficioTesto}.\n\nReal offer: ${scadenza}\n\n${cta} on Ko-fi.\n👉 ${linkDisplay}`
+      : `📌 POST 3 - PROMO\n\n${nome} - ${catLabel} for ${target}.\n\n${beneficioTesto}.\n\n${cta} on Ko-fi.\n👉 ${linkDisplay}`;
+  }
+
+  const hooks = isIT ? [
+    `Cerchi ${catLabel.toLowerCase()} per ${target}? Ecco cosa include ${nome}.`,
+    `Il problema: trovare ${catLabel.toLowerCase()} adatti a ${target}. La caratteristica: ${beneficioTesto}.`,
+    `${nome}: ${beneficioTesto}. Guarda come è fatto.`,
+    `Se lavori o crei per ${target}, dai un'occhiata a ${nome}.`,
+    `Cosa contiene ${nome}? Te lo mostro in pochi secondi.`
+  ] : [
+    `Looking for ${catLabel.toLowerCase()} for ${target}? Here is what ${nome} includes.`,
+    `The problem: finding ${catLabel.toLowerCase()} suited to ${target}. The feature: ${beneficioTesto}.`,
+    `${nome}: ${beneficioTesto}. See how it is made.`,
+    `If you create or work for ${target}, take a look at ${nome}.`,
+    `What is inside ${nome}? Let me show you in a few seconds.`
+  ];
+
+  const demoAzione = isIT
+    ? (isFisico ? 'Mostra il prodotto' : 'Mostra il contenuto a schermo, scorri 2-3 esempi reali')
+    : (isFisico ? 'Show the product' : 'Show the content on screen, scroll 2-3 real examples');
+  const demoTesto = isIT
+    ? (isFisico ? 'Guarda da vicino' : 'Guarda il contenuto')
+    : (isFisico ? 'Look closely' : 'Look at the content');
+  const ctaAzione = isIT
+    ? (isFisico ? 'Mostra il prodotto e indica il link Ko-fi a schermo' : 'Mostra la pagina Ko-fi del prodotto a schermo')
+    : (isFisico ? 'Show the product and point to the Ko-fi link on screen' : 'Show the Ko-fi product page on screen');
+  const scena1Azione = isIT
+    ? (isFisico ? 'Mostra subito il prodotto reale in primo piano, inquadratura ravvicinata e accattivante' : `Mostra subito sullo schermo l'anteprima reale del prodotto: ${catLabel}`)
+    : (isFisico ? 'Show the real product immediately in close-up, tight and eye-catching framing' : `Show the real preview of the product on screen right away: ${catLabel}`);
+  const scena3Azione = isIT
+    ? (isFisico ? `Mostra un dettaglio reale del prodotto. Caratteristica inserita: ${beneficioTesto}` : `Mostra schermata / contenuto / anteprima reale del prodotto. Contenuto: ${beneficioTesto}`)
+    : (isFisico ? `Show a real detail of the product. Inserted feature: ${beneficioTesto}` : `Show a real screen / content / preview of the product. Content: ${beneficioTesto}`);
+
+  const screenHook = shortenHookForScreen(hooks[0], 34);
+
+  const video = isIT
+    ? `SCRIPT 15 SECONDI - ${nome}\n\nSCENA 1 | 0-3s | HOOK\nTesto a schermo: "${screenHook}"\nAzione: ${scena1Azione}\nAudio: "${hooks[0]}"\n\nSCENA 2 | 3-8s | DIMOSTRAZIONE\nTesto a schermo: "${demoTesto}"\nAzione: ${demoAzione}\nAudio: "Caratteristica: ${beneficioTesto}"\n\nSCENA 3 | 8-12s | BENEFICIO\nTesto a schermo: "Per ${target}"\nAzione: ${scena3Azione}\nAudio: "${tone.open}"\n\nSCENA 4 | 12-15s | CTA FINALE\nTesto a schermo: "${nome}${prezzoShort} - Link in bio"\nAzione: ${ctaAzione}\nAudio: "${cta} su Ko-fi, link in bio"${scadenza ? `\nNota: menziona solo l'offerta reale: ${scadenza}` : ''}`
+    : `15-SECOND SCRIPT - ${nome}\n\nSCENE 1 | 0-3s | HOOK\nOn-screen text: "${screenHook}"\nAction: ${scena1Azione}\nAudio: "${hooks[0]}"\n\nSCENE 2 | 3-8s | DEMO\nOn-screen text: "${demoTesto}"\nAction: ${demoAzione}\nAudio: "Feature: ${beneficioTesto}"\n\nSCENE 3 | 8-12s | BENEFIT\nOn-screen text: "For ${target}"\nAction: ${scena3Azione}\nAudio: "${tone.open}"\n\nSCENE 4 | 12-15s | FINAL CTA\nOn-screen text: "${nome}${prezzoShort} - Link in bio"\nAction: ${ctaAzione}\nAudio: "${cta} on Ko-fi, link in bio"${scadenza ? `\nNote: mention only the real offer: ${scadenza}` : ''}`;
+
+  const bio = isIT
+    ? `${nome} - ${catLabel} per ${target} 💙\n${beneficioTesto}\n${isFisico ? 'Ordina su Ko-fi' : 'Scopri su Ko-fi'} 👉 ${linkDisplay}${prezzoRaw ? `\n${prezzoRaw}` : ''}`
+    : `${nome} - ${catLabel} for ${target} 💙\n${beneficioTesto}\n${isFisico ? 'Shop on Ko-fi' : 'Get it on Ko-fi'} 👉 ${linkDisplay}${prezzoRaw ? `\n${prezzoRaw}` : ''}`;
+
+  const hashtags = makeHashtags(nome, catLabel, target, tipo);
+  const captionsAll = capStory + "\n\n---\n\n" + capBenefit + "\n\n---\n\n" + capPromo;
+  const hooksAll = hooks.map((h, i) => `${i + 1}. ${h}`).join("\n");
+
+  lastProductTitle = nome;
+  lastBundleText = [
+    `=== ${t.cap} ===\n${captionsAll}`,
+    `=== ${t.hook} ===\n${hooksAll}`,
+    `=== ${t.video} ===\n${video}`,
+    `=== ${t.bio} ===\n${bio}`,
+    `=== ${t.hash} ===\n${hashtags}`
+  ].join("\n\n==============================\n\n");
+
+  const sec = (title, content, showChars) => {
+    const metaHtml = showChars ? `<span class="meta">${content.length} ${esc(t.chars)}</span>` : '';
+    return `<div class="card"><div class="card-head"><h3>${esc(title)}</h3>${metaHtml}</div><div class="out">${esc(content)}</div><button class="copy" data-orig-label="${esc(t.copy)}" onclick="copiaTesto(this)">${esc(t.copy)}</button></div>`;
+  };
+
+  const bulkBar = `<div class="bulk-bar"><button class="btn-sec" data-orig-label="${esc(t.copyAll)}" onclick="copiaTutto(this)">${esc(t.copyAll)}</button><button class="btn-ghost" onclick="scaricaTxt()">${esc(t.downloadTxt)}</button></div>`;
+
+  document.getElementById('risultato').innerHTML =
+    bulkBar +
+    sec(t.cap, captionsAll, true) +
+    sec(t.hook, hooksAll, false) +
+    sec(t.video, video, false) +
+    sec(t.bio, bio, true) +
+    sec(t.hash, hashtags, false) +
+    (linkWarning ? `<div class="card"><div class="out warn">${esc(linkWarning)}</div></div>` : '');
+
+  if(shouldScroll){
+    document.getElementById('risultato').scrollIntoView({ behavior: 'smooth' });
+  }
+}
+
+buildSelects(false);
+window.addEventListener('DOMContentLoaded', caricaDati);
+</script>
+</body>
+</html>
